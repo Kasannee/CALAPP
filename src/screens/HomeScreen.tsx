@@ -11,9 +11,10 @@ interface Props {
   refreshKey: number;
   onEditProfile: () => void;
   onAddMeal: () => void;
+  onOpenRecipes: () => void;
 }
 
-export default function HomeScreen({ profile, refreshKey, onEditProfile, onAddMeal }: Props) {
+export default function HomeScreen({ profile, refreshKey, onEditProfile, onAddMeal, onOpenRecipes }: Props) {
   const target = dailyTarget(profile);
   const m = macroTargets(profile, target);
   const [entries, setEntries] = useState<MealEntry[]>([]);
@@ -51,7 +52,10 @@ export default function HomeScreen({ profile, refreshKey, onEditProfile, onAddMe
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}>
         <View style={styles.header}>
           <Text style={styles.hello}>Bonjour {profile.display_name}</Text>
-          <TouchableOpacity onPress={onEditProfile}><Text style={styles.link}>Profil</Text></TouchableOpacity>
+          <View style={{ flexDirection: 'row', gap: 16 }}>
+            <TouchableOpacity onPress={onOpenRecipes}><Text style={styles.link}>Recettes</Text></TouchableOpacity>
+            <TouchableOpacity onPress={onEditProfile}><Text style={styles.link}>Profil</Text></TouchableOpacity>
+          </View>
         </View>
 
         <View style={styles.card}>

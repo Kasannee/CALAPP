@@ -8,6 +8,7 @@ import AuthScreen from './src/screens/AuthScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import AddMealScreen from './src/screens/AddMealScreen';
+import RecipesScreen from './src/screens/RecipesScreen';
 import { colors } from './src/theme';
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [recipes, setRecipes] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -60,12 +62,18 @@ export default function App() {
       <ProfileScreen userId={session.user.id} initial={profile}
         onSaved={(p) => { setProfile(p); setEditing(false); }} />
     );
+  } else if (recipes) {
+    screen = (
+      <RecipesScreen onClose={() => setRecipes(false)}
+        onLogged={() => { setRecipes(false); setRefreshKey((k) => k + 1); }} />
+    );
   } else if (adding) {
     screen = <AddMealScreen onDone={(saved) => { setAdding(false); if (saved) setRefreshKey((k) => k + 1); }} />;
   } else {
     screen = (
       <HomeScreen profile={profile} refreshKey={refreshKey}
-        onEditProfile={() => setEditing(true)} onAddMeal={() => setAdding(true)} />
+        onEditProfile={() => setEditing(true)} onAddMeal={() => setAdding(true)}
+        onOpenRecipes={() => setRecipes(true)} />
     );
   }
 

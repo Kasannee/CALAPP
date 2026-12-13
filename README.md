@@ -13,5 +13,5 @@ Appli mobile (iPhone et Android) de suivi des calories, connectée à Claude.
 
 - [x] Étape 1 : comptes séparés, profil, objectif calorique (Mifflin-St Jeor)
 - [x] Étape 2 : saisie des repas (texte, photo, dictée vocale)
-- [ ] Étape 3 : recettes
+- [x] Étape 3 : recettes
 - [ ] Étape 4 : installation via TestFlight et Android
