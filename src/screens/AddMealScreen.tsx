@@ -1,12 +1,13 @@
 import { type ComponentRef, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text,
+  ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text,
   TextInput, TouchableOpacity, View,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { FoodItem, MEAL_LABELS, MealType, Source, addEntries, dayLabel, today, analyzeMeal, defaultMeal, scaleItem, totals } from '../lib/meals';
 import { colors } from '../theme';
+import { confirmAction, notify } from '../lib/dialog';
 import EditFoodModal from '../components/EditFoodModal';
 
 type Mode = 'text' | 'photo' | 'voice';
@@ -27,7 +28,7 @@ export default function AddMealScreen({ day, onDone }: { day: string; onDone: (s
       ? await ImagePicker.requestCameraPermissionsAsync()
       : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
-      Alert.alert('Autorisation refusée', "Autorise l'accès dans les réglages de l'iPhone pour utiliser les photos.");
+      notify('Autorisation refusée', "Autorise l'accès dans les réglages de l'iPhone pour utiliser les photos.");
       return;
     }
     const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
@@ -43,7 +44,7 @@ export default function AddMealScreen({ day, onDone }: { day: string; onDone: (s
 
   async function analyze() {
     if (!text.trim() && !photo) {
-      Alert.alert('Rien à analyser', mode === 'photo' ? 'Prends ou choisis une photo du plat.' : 'Décris ce que tu as mangé.');
+      notify('Rien à analyser', mode === 'photo' ? 'Prends ou choisis une photo du plat.' : 'Décris ce que tu as mangé.');
       return;
     }
     setBusy(true);
@@ -53,9 +54,9 @@ export default function AddMealScreen({ day, onDone }: { day: string; onDone: (s
       );
       setItems(r.items);
       setNote(r.note);
-      if (!r.items.length) Alert.alert('Aucun aliment trouvé', r.note || 'Essaie de préciser ta description.');
+      if (!r.items.length) notify('Aucun aliment trouvé', r.note || 'Essaie de préciser ta description.');
     } catch (e) {
-      Alert.alert('Analyse impossible', (e as Error).message);
+      notify('Analyse impossible', (e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -69,7 +70,7 @@ export default function AddMealScreen({ day, onDone }: { day: string; onDone: (s
       await addEntries(items, meal, source, day);
       onDone(true);
     } catch (e) {
-      Alert.alert('Enregistrement impossible', (e as Error).message);
+      notify('Enregistrement impossible', (e as Error).message);
       setBusy(false);
     }
   }

@@ -47,12 +47,20 @@ const SCHEMA = {
   },
 };
 
+// CORS : nécessaire pour la version web (navigateur), sans effet sur l'appli mobile.
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 const MEDIA = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "POST attendu" }, 405);
   let body: { text?: string; imageBase64?: string; mediaType?: string };
   try {

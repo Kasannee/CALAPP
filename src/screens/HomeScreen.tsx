@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { GOAL_LABELS, Profile, dailyTarget, macroTargets } from '../lib/nutrition';
 import { MEAL_LABELS, MealEntry, MealType, dayLabel, deleteEntry, listDay, shiftDay, today, totals, updateEntry } from '../lib/meals';
 import EditFoodModal from '../components/EditFoodModal';
 import { colors } from '../theme';
+import { confirmAction, notify } from '../lib/dialog';
 
 interface Props {
   profile: Profile;
@@ -29,7 +30,7 @@ export default function HomeScreen({ profile, refreshKey, day, onChangeDay, onOp
     try {
       setEntries(await listDay(day));
     } catch (e) {
-      Alert.alert('Chargement impossible', (e as Error).message);
+      notify('Chargement impossible', (e as Error).message);
     } finally {
       setLoading(false);
     }
@@ -44,10 +45,10 @@ export default function HomeScreen({ profile, refreshKey, day, onChangeDay, onOp
   const pct = Math.min(1, eaten / target);
 
   function confirmDelete(e: MealEntry) {
-    Alert.alert('Supprimer ?', `${e.name} (${Math.round(e.kcal)} kcal)`, [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Supprimer', style: 'destructive', onPress: async () => { await deleteEntry(e.id).catch(() => {}); load(); } },
-    ]);
+    confirmAction('Supprimer ?', `${e.name} (${Math.round(e.kcal)} kcal)`, 'Supprimer', async () => {
+      await deleteEntry(e.id).catch(() => {});
+      load();
+    });
   }
 
   return (

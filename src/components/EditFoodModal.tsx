@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { FoodItem, recomputeItem, scaleItem } from '../lib/meals';
 import { colors } from '../theme';
+import { confirmAction, notify } from '../lib/dialog';
 
 interface Props {
   item: FoodItem | null;
@@ -30,14 +31,14 @@ export default function EditFoodModal({ item, onCancel, onSave, onDelete }: Prop
 
   async function save() {
     if (!name.trim() || !(g > 0 && g <= 5000)) {
-      Alert.alert('Vérifie', 'Indique un aliment et un poids entre 1 et 5000 g.');
+      notify('Vérifie', 'Indique un aliment et un poids entre 1 et 5000 g.');
       return;
     }
     setBusy(true);
     try {
       await onSave(await recomputeItem(item!, name, g));
     } catch (e) {
-      Alert.alert('Modification impossible', (e as Error).message);
+      notify('Modification impossible', (e as Error).message);
     } finally {
       setBusy(false);
     }

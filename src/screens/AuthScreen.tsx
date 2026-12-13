@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { colors } from '../theme';
+import { confirmAction, notify } from '../lib/dialog';
 
 export default function AuthScreen() {
   const [mode, setMode] = useState<'signIn' | 'signUp'>('signIn');
@@ -11,7 +12,7 @@ export default function AuthScreen() {
 
   async function submit() {
     if (!email || password.length < 8) {
-      Alert.alert('Champs incomplets', 'Saisis ton e-mail et un mot de passe de 8 caractères minimum.');
+      notify('Champs incomplets', 'Saisis ton e-mail et un mot de passe de 8 caractères minimum.');
       return;
     }
     setBusy(true);
@@ -20,8 +21,8 @@ export default function AuthScreen() {
         ? await supabase.auth.signInWithPassword({ email: email.trim(), password })
         : await supabase.auth.signUp({ email: email.trim(), password });
     setBusy(false);
-    if (error) Alert.alert('Oups', error.message);
-    else if (mode === 'signUp') Alert.alert('Compte créé', 'Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.');
+    if (error) notify('Oups', error.message);
+    else if (mode === 'signUp') notify('Compte créé', 'Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.');
   }
 
   return (

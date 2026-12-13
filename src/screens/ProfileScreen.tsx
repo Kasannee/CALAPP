@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { ACTIVITY_LABELS, Activity, GOAL_LABELS, Goal, Profile, Sex } from '../lib/nutrition';
 import { colors } from '../theme';
+import { confirmAction, notify } from '../lib/dialog';
 
 interface Props {
   userId: string;
@@ -46,13 +47,13 @@ export default function ProfileScreen({ userId, initial, onSaved }: Props) {
     };
     const year = new Date().getFullYear();
     if (!p.display_name || !(p.birth_year > 1900 && p.birth_year <= year - 10) || !(p.height_cm >= 100 && p.height_cm <= 250) || !(p.weight_kg >= 25 && p.weight_kg <= 350)) {
-      Alert.alert('Vérifie tes informations', 'Prénom, année de naissance, taille (cm) et poids (kg) sont nécessaires.');
+      notify('Vérifie tes informations', 'Prénom, année de naissance, taille (cm) et poids (kg) sont nécessaires.');
       return;
     }
     setBusy(true);
     const { error } = await supabase.from('profiles').upsert({ id: userId, ...p, updated_at: new Date().toISOString() });
     setBusy(false);
-    if (error) Alert.alert('Enregistrement impossible', error.message);
+    if (error) notify('Enregistrement impossible', error.message);
     else onSaved(p);
   }
 

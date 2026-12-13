@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { DaySummary, dayLabel, listDailyTotals, shiftDay, today } from '../lib/meals';
 import { colors } from '../theme';
+import { confirmAction, notify } from '../lib/dialog';
 
 const PAGE = 30;
 
@@ -16,7 +17,7 @@ export default function HistoryScreen({ target, onClose, onOpenDay }: { target: 
       const to = today();
       setDays(await listDailyTotals(shiftDay(to, -(span - 1)), to));
     } catch (e) {
-      Alert.alert('Chargement impossible', (e as Error).message);
+      notify('Chargement impossible', (e as Error).message);
     } finally {
       setLoading(false);
     }

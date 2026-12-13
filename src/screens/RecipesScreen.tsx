@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ActivityIndicator, Alert, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, Text,
+  ActivityIndicator, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, Text,
   TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { FoodItem, MEAL_LABELS, MealType, analyzeMeal, defaultMeal, totals } from '../lib/meals';
 import { Recipe, RecipeDraft, deleteRecipe, listRecipes, logRecipe, perServing, saveRecipe } from '../lib/recipes';
 import EditFoodModal from '../components/EditFoodModal';
 import { colors } from '../theme';
+import { confirmAction, notify } from '../lib/dialog';
 
 type View_ = { kind: 'list' } | { kind: 'detail'; recipe: Recipe } | { kind: 'edit'; draft: RecipeDraft };
 
@@ -18,7 +19,7 @@ export default function RecipesScreen({ onClose, onLogged }: { onClose: () => vo
   const load = useCallback(async () => {
     setLoading(true);
     try { setRecipes(await listRecipes()); }
-    catch (e) { Alert.alert('Chargement impossible', (e as Error).message); }
+    catch (e) { notify('Chargement impossible', (e as Error).message); }
     finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -85,16 +86,13 @@ function RecipeDetail({ recipe, onBack, onEdit, onDeleted, onLogged }: {
   async function log() {
     setBusy(true);
     try { await logRecipe(recipe, portions, meal); onLogged(); }
-    catch (e) { Alert.alert('Ajout impossible', (e as Error).message); setBusy(false); }
+    catch (e) { notify('Ajout impossible', (e as Error).message); setBusy(false); }
   }
 
   function confirmDelete() {
-    Alert.alert('Supprimer la recette ?', recipe.name, [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Supprimer', style: 'destructive', onPress: async () => {
-        try { await deleteRecipe(recipe.id); onDeleted(); } catch (e) { Alert.alert('Suppression impossible', (e as Error).message); }
-      } },
-    ]);
+    confirmAction('Supprimer la recette ?', recipe.name, 'Supprimer', async () => {
+      try { await deleteRecipe(recipe.id); onDeleted(); } catch (e) { notify('Suppression impossible', (e as Error).message); }
+    });
   }
 
   const step = (d: number) => setPortions((n) => Math.min(20, Math.max(0.5, n + d)));
@@ -168,25 +166,25 @@ function RecipeEditor({ draft, onCancel, onSaved }: { draft: RecipeDraft; onCanc
     setBusy(true);
     try {
       const r = await analyzeMeal({ text: input });
-      if (!r.items.length) Alert.alert('Aucun ingrédient trouvé', r.note || 'Précise la liste.');
+      if (!r.items.length) notify('Aucun ingrédient trouvé', r.note || 'Précise la liste.');
       setIngredients((list) => [...list, ...r.items]);
       setInput('');
     } catch (e) {
-      Alert.alert('Analyse impossible', (e as Error).message);
+      notify('Analyse impossible', (e as Error).message);
     } finally {
       setBusy(false);
     }
   }
 
   async function save() {
-    if (!name.trim()) return Alert.alert('Nom manquant', 'Donne un nom à ta recette.');
-    if (!ingredients.length) return Alert.alert('Aucun ingrédient', 'Ajoute au moins un ingrédient.');
+    if (!name.trim()) return notify('Nom manquant', 'Donne un nom à ta recette.');
+    if (!ingredients.length) return notify('Aucun ingrédient', 'Ajoute au moins un ingrédient.');
     setBusy(true);
     try {
       await saveRecipe({ id: draft.id, name, servings: s, ingredients, notes });
       onSaved();
     } catch (e) {
-      Alert.alert('Enregistrement impossible', (e as Error).message);
+      notify('Enregistrement impossible', (e as Error).message);
       setBusy(false);
     }
   }
