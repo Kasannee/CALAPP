@@ -28,9 +28,9 @@ export default function AuthScreen() {
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Text style={styles.title}>CalApp</Text>
       <Text style={styles.subtitle}>{mode === 'signIn' ? 'Connexion' : 'Créer un compte'}</Text>
-      <TextInput style={styles.input} placeholderTextColor={colors.muted} placeholder="E-mail" autoCapitalize="none" keyboardType="email-address"
+      <TextInput style={styles.input} placeholderTextColor={colors.muted} keyboardAppearance="dark" placeholder="E-mail" autoCapitalize="none" keyboardType="email-address"
         autoComplete="email" value={email} onChangeText={setEmail} />
-      <TextInput style={styles.input} placeholderTextColor={colors.muted} placeholder="Mot de passe" secureTextEntry
+      <TextInput style={styles.input} placeholderTextColor={colors.muted} keyboardAppearance="dark" placeholder="Mot de passe" secureTextEntry
         autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'} value={password} onChangeText={setPassword} />
       <TouchableOpacity style={[styles.button, busy && { opacity: 0.6 }]} onPress={submit} disabled={busy}>
         <Text style={styles.buttonText}>{mode === 'signIn' ? 'Se connecter' : "S'inscrire"}</Text>

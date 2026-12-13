@@ -60,15 +60,15 @@ export default function ProfileScreen({ userId, initial, onSaved }: Props) {
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Mon profil</Text>
       <Text style={styles.label}>Prénom</Text>
-      <TextInput style={styles.input} placeholderTextColor={colors.muted} value={name} onChangeText={setName} placeholder="Cassandra" />
+      <TextInput style={styles.input} placeholderTextColor={colors.muted} keyboardAppearance="dark" value={name} onChangeText={setName} placeholder="Cassandra" />
       <Text style={styles.label}>Sexe (pour le calcul du métabolisme)</Text>
       <Choice options={{ female: 'Femme', male: 'Homme' }} value={sex} onChange={setSex} />
       <Text style={styles.label}>Année de naissance</Text>
-      <TextInput style={styles.input} placeholderTextColor={colors.muted} value={birthYear} onChangeText={setBirthYear} keyboardType="number-pad" placeholder="1990" />
+      <TextInput style={styles.input} placeholderTextColor={colors.muted} keyboardAppearance="dark" value={birthYear} onChangeText={setBirthYear} keyboardType="number-pad" placeholder="1990" />
       <Text style={styles.label}>Taille (cm)</Text>
-      <TextInput style={styles.input} placeholderTextColor={colors.muted} value={height} onChangeText={setHeight} keyboardType="decimal-pad" placeholder="165" />
+      <TextInput style={styles.input} placeholderTextColor={colors.muted} keyboardAppearance="dark" value={height} onChangeText={setHeight} keyboardType="decimal-pad" placeholder="165" />
       <Text style={styles.label}>Poids (kg)</Text>
-      <TextInput style={styles.input} placeholderTextColor={colors.muted} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" placeholder="60" />
+      <TextInput style={styles.input} placeholderTextColor={colors.muted} keyboardAppearance="dark" value={weight} onChangeText={setWeight} keyboardType="decimal-pad" placeholder="60" />
       <Text style={styles.label}>Activité physique</Text>
       <Choice options={ACTIVITY_LABELS} value={activity} onChange={setActivity} />
       <Text style={styles.label}>Objectif</Text>
