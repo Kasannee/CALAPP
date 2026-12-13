@@ -2,19 +2,22 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { GOAL_LABELS, Profile, dailyTarget, macroTargets } from '../lib/nutrition';
-import { MEAL_LABELS, MealEntry, MealType, deleteEntry, listDay, totals, updateEntry } from '../lib/meals';
+import { MEAL_LABELS, MealEntry, MealType, dayLabel, deleteEntry, listDay, shiftDay, today, totals, updateEntry } from '../lib/meals';
 import EditFoodModal from '../components/EditFoodModal';
 import { colors } from '../theme';
 
 interface Props {
   profile: Profile;
   refreshKey: number;
+  day: string;
+  onChangeDay: (day: string) => void;
+  onOpenHistory: () => void;
   onEditProfile: () => void;
   onAddMeal: () => void;
   onOpenRecipes: () => void;
 }
 
-export default function HomeScreen({ profile, refreshKey, onEditProfile, onAddMeal, onOpenRecipes }: Props) {
+export default function HomeScreen({ profile, refreshKey, day, onChangeDay, onOpenHistory, onEditProfile, onAddMeal, onOpenRecipes }: Props) {
   const target = dailyTarget(profile);
   const m = macroTargets(profile, target);
   const [entries, setEntries] = useState<MealEntry[]>([]);
@@ -24,15 +27,16 @@ export default function HomeScreen({ profile, refreshKey, onEditProfile, onAddMe
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      setEntries(await listDay());
+      setEntries(await listDay(day));
     } catch (e) {
       Alert.alert('Chargement impossible', (e as Error).message);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [day]);
 
   useEffect(() => { load(); }, [load, refreshKey]);
+  const isToday = day === today();
 
   const t = totals(entries);
   const eaten = Math.round(t.kcal);
@@ -58,8 +62,27 @@ export default function HomeScreen({ profile, refreshKey, onEditProfile, onAddMe
           </View>
         </View>
 
+        <View style={styles.dayNav}>
+          <TouchableOpacity style={styles.dayArrow} onPress={() => onChangeDay(shiftDay(day, -1))}>
+            <Text style={styles.dayArrowText}>‹</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={onOpenHistory} style={{ alignItems: 'center' }}>
+            <Text style={styles.dayTitle}>{dayLabel(day)}</Text>
+            <Text style={styles.muted}>{isToday ? 'Voir l\'historique' : 'Historique'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.dayArrow, isToday && { opacity: 0.25 }]} disabled={isToday}
+            onPress={() => onChangeDay(shiftDay(day, 1))}>
+            <Text style={styles.dayArrowText}>›</Text>
+          </TouchableOpacity>
+        </View>
+        {!isToday && (
+          <TouchableOpacity onPress={() => onChangeDay(today())}>
+            <Text style={[styles.link, { textAlign: 'center' }]}>Revenir à aujourd'hui</Text>
+          </TouchableOpacity>
+        )}
+
         <View style={styles.card}>
-          <Text style={styles.cardLabel}>Aujourd'hui · objectif {target} kcal ({GOAL_LABELS[profile.goal].toLowerCase()})</Text>
+          <Text style={styles.cardLabel}>Objectif {target} kcal ({GOAL_LABELS[profile.goal].toLowerCase()})</Text>
           <Text style={[styles.big, left < 0 && { color: colors.text }]}>
             {left >= 0 ? `${left} kcal` : `+${-left} kcal`}
           </Text>
@@ -88,7 +111,7 @@ export default function HomeScreen({ profile, refreshKey, onEditProfile, onAddMe
           );
         })}
         {!entries.length && !loading && (
-          <Text style={[styles.muted, { textAlign: 'center' }]}>Rien de noté aujourd'hui. Ajoute ton premier repas !</Text>
+          <Text style={[styles.muted, { textAlign: 'center' }]}>{isToday ? "Rien de noté aujourd'hui. Ajoute ton premier repas !" : 'Aucun repas enregistré ce jour-là.'}</Text>
         )}
         {!!entries.length && <Text style={[styles.muted, { textAlign: 'center' }]}>Touche un aliment pour le modifier, appui long pour le supprimer.</Text>}
 
@@ -105,7 +128,7 @@ export default function HomeScreen({ profile, refreshKey, onEditProfile, onAddMe
       />
 
       <TouchableOpacity style={styles.fab} onPress={onAddMeal}>
-        <Text style={styles.fabText}>＋ Ajouter un repas</Text>
+        <Text style={styles.fabText}>＋ Ajouter un repas{isToday ? '' : ` (${dayLabel(day)})`}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -136,6 +159,10 @@ const styles = StyleSheet.create({
   entryName: { color: colors.text, flex: 1, marginRight: 8 },
   entryKcal: { color: colors.text, fontWeight: '700' },
   link: { color: colors.primary, fontSize: 16 },
+  dayNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  dayArrow: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  dayArrowText: { color: colors.primary, fontSize: 26, fontWeight: '700', marginTop: -2 },
+  dayTitle: { color: colors.text, fontSize: 18, fontWeight: '800', textTransform: 'capitalize' },
   fab: { position: 'absolute', left: 20, right: 20, bottom: 34, backgroundColor: colors.primary, borderRadius: 16, padding: 18, alignItems: 'center' },
   fabText: { color: colors.onPrimary, fontSize: 17, fontWeight: '800' },
 });

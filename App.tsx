@@ -9,6 +9,9 @@ import ProfileScreen from './src/screens/ProfileScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import AddMealScreen from './src/screens/AddMealScreen';
 import RecipesScreen from './src/screens/RecipesScreen';
+import HistoryScreen from './src/screens/HistoryScreen';
+import { today } from './src/lib/meals';
+import { dailyTarget } from './src/lib/nutrition';
 import { colors } from './src/theme';
 
 export default function App() {
@@ -18,6 +21,8 @@ export default function App() {
   const [editing, setEditing] = useState(false);
   const [adding, setAdding] = useState(false);
   const [recipes, setRecipes] = useState(false);
+  const [history, setHistory] = useState(false);
+  const [day, setDay] = useState(today());
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -62,16 +67,22 @@ export default function App() {
       <ProfileScreen userId={session.user.id} initial={profile}
         onSaved={(p) => { setProfile(p); setEditing(false); }} />
     );
+  } else if (history) {
+    screen = (
+      <HistoryScreen target={dailyTarget(profile)} onClose={() => setHistory(false)}
+        onOpenDay={(d) => { setDay(d); setHistory(false); }} />
+    );
   } else if (recipes) {
     screen = (
       <RecipesScreen onClose={() => setRecipes(false)}
-        onLogged={() => { setRecipes(false); setRefreshKey((k) => k + 1); }} />
+        onLogged={() => { setRecipes(false); setDay(today()); setRefreshKey((k) => k + 1); }} />
     );
   } else if (adding) {
-    screen = <AddMealScreen onDone={(saved) => { setAdding(false); if (saved) setRefreshKey((k) => k + 1); }} />;
+    screen = <AddMealScreen day={day} onDone={(saved) => { setAdding(false); if (saved) setRefreshKey((k) => k + 1); }} />;
   } else {
     screen = (
-      <HomeScreen profile={profile} refreshKey={refreshKey}
+      <HomeScreen profile={profile} refreshKey={refreshKey} day={day} onChangeDay={setDay}
+        onOpenHistory={() => setHistory(true)}
         onEditProfile={() => setEditing(true)} onAddMeal={() => setAdding(true)}
         onOpenRecipes={() => setRecipes(true)} />
     );

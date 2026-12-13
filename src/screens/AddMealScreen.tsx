@@ -5,13 +5,13 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
-import { FoodItem, MEAL_LABELS, MealType, Source, addEntries, analyzeMeal, defaultMeal, scaleItem, totals } from '../lib/meals';
+import { FoodItem, MEAL_LABELS, MealType, Source, addEntries, dayLabel, today, analyzeMeal, defaultMeal, scaleItem, totals } from '../lib/meals';
 import { colors } from '../theme';
 import EditFoodModal from '../components/EditFoodModal';
 
 type Mode = 'text' | 'photo' | 'voice';
 
-export default function AddMealScreen({ onDone }: { onDone: (saved: boolean) => void }) {
+export default function AddMealScreen({ day, onDone }: { day: string; onDone: (saved: boolean) => void }) {
   const [meal, setMeal] = useState<MealType>(defaultMeal());
   const [mode, setMode] = useState<Mode>('text');
   const [text, setText] = useState('');
@@ -66,7 +66,7 @@ export default function AddMealScreen({ onDone }: { onDone: (saved: boolean) => 
     setBusy(true);
     try {
       const source: Source = mode === 'photo' && photo ? 'photo' : mode === 'voice' ? 'voice' : 'text';
-      await addEntries(items, meal, source);
+      await addEntries(items, meal, source, day);
       onDone(true);
     } catch (e) {
       Alert.alert('Enregistrement impossible', (e as Error).message);
@@ -81,7 +81,10 @@ export default function AddMealScreen({ onDone }: { onDone: (saved: boolean) => 
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <TouchableOpacity onPress={() => onDone(false)}><Text style={styles.link}>Annuler</Text></TouchableOpacity>
-          <Text style={styles.title}>Ajouter un repas</Text>
+          <View style={{ alignItems: 'center' }}>
+            <Text style={styles.title}>Ajouter un repas</Text>
+            {day !== today() && <Text style={{ color: colors.primary, fontWeight: '700' }}>{dayLabel(day)}</Text>}
+          </View>
           <View style={{ width: 60 }} />
         </View>
 

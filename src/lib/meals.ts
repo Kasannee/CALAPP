@@ -150,3 +150,47 @@ export async function recomputeItem(old: FoodItem, name: string, grams: number):
   const round1 = (n: number) => Math.round(n * 10) / 10;
   return { name: cleanName, grams, kcal: Math.round(t.kcal), protein_g: round1(t.protein_g), carbs_g: round1(t.carbs_g), fat_g: round1(t.fat_g) };
 }
+
+const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+export function parseDay(day: string): Date {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+export function shiftDay(day: string, delta: number): string {
+  const d = parseDay(day);
+  d.setDate(d.getDate() + delta);
+  return today(d);
+}
+
+/** « Aujourd'hui », « Hier », ou « mardi 8 décembre ». */
+export function dayLabel(day: string): string {
+  const t = today();
+  if (day === t) return "Aujourd'hui";
+  if (day === shiftDay(t, -1)) return 'Hier';
+  const d = parseDay(day);
+  const year = d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : '';
+  return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}${year}`;
+}
+
+export interface DaySummary { day: string; kcal: number; protein_g: number; carbs_g: number; fat_g: number; count: number }
+
+/** Totaux par jour sur une période (jours sans repas exclus), du plus récent au plus ancien. */
+export async function listDailyTotals(from: string, to: string): Promise<DaySummary[]> {
+  const { data, error } = await supabase
+    .from('meal_entries')
+    .select('eaten_on, kcal, protein_g, carbs_g, fat_g')
+    .gte('eaten_on', from)
+    .lte('eaten_on', to)
+    .limit(5000);
+  if (error) throw new Error(error.message);
+  const map = new Map<string, DaySummary>();
+  for (const r of data ?? []) {
+    const s = map.get(r.eaten_on) ?? { day: r.eaten_on, kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, count: 0 };
+    s.kcal += Number(r.kcal); s.protein_g += Number(r.protein_g); s.carbs_g += Number(r.carbs_g); s.fat_g += Number(r.fat_g); s.count++;
+    map.set(r.eaten_on, s);
+  }
+  return [...map.values()].sort((a, b) => (a.day < b.day ? 1 : -1));
+}
