@@ -33,6 +33,15 @@
       "url": "https://u.expo.dev/b6afc391-67b0-4fe8-b929-72483b0cf98d"
     },
     "backgroundColor": "#0B0B0D",
-    "owner": "kasannees-team"
+    "owner": "kasannees-team",
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CalApp utilise tes photos pour estimer les calories de tes plats.",
+          "cameraPermission": "CalApp utilise l’appareil photo pour estimer les calories de tes plats."
+        }
+      ]
+    ]
   }
 }

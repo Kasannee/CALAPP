@@ -7,6 +7,7 @@ import type { Profile } from './src/lib/nutrition';
 import AuthScreen from './src/screens/AuthScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import HomeScreen from './src/screens/HomeScreen';
+import AddMealScreen from './src/screens/AddMealScreen';
 import { colors } from './src/theme';
 
 export default function App() {
@@ -14,6 +15,8 @@ export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     if (!supabaseConfigured) return setLoading(false);
@@ -57,8 +60,13 @@ export default function App() {
       <ProfileScreen userId={session.user.id} initial={profile}
         onSaved={(p) => { setProfile(p); setEditing(false); }} />
     );
+  } else if (adding) {
+    screen = <AddMealScreen onDone={(saved) => { setAdding(false); if (saved) setRefreshKey((k) => k + 1); }} />;
   } else {
-    screen = <HomeScreen profile={profile} onEditProfile={() => setEditing(true)} />;
+    screen = (
+      <HomeScreen profile={profile} refreshKey={refreshKey}
+        onEditProfile={() => setEditing(true)} onAddMeal={() => setAdding(true)} />
+    );
   }
 
   return (
