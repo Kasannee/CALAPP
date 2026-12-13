@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: colors.bg },
   title: { fontSize: 36, fontWeight: '800', color: colors.primary, textAlign: 'center' },
   subtitle: { fontSize: 18, color: colors.text, textAlign: 'center', marginBottom: 24 },
-  input: { backgroundColor: colors.surface, borderRadius: 12, padding: 14, marginBottom: 12, fontSize: 16, borderWidth: 1, borderColor: colors.border },
+  input: { backgroundColor: colors.surface, color: colors.text, borderRadius: 12, padding: 14, marginBottom: 12, fontSize: 16, borderWidth: 1, borderColor: colors.border },
   button: { backgroundColor: colors.primary, borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 8 },
   buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '700' },
   link: { color: colors.primary, textAlign: 'center', marginTop: 16 },

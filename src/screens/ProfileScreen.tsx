@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   container: { padding: 24, paddingTop: 64, backgroundColor: colors.bg },
   title: { fontSize: 28, fontWeight: '800', color: colors.text, marginBottom: 8 },
   label: { fontSize: 14, fontWeight: '600', color: colors.muted, marginTop: 16, marginBottom: 6 },
-  input: { backgroundColor: colors.surface, borderRadius: 12, padding: 14, fontSize: 16, borderWidth: 1, borderColor: colors.border },
+  input: { backgroundColor: colors.surface, color: colors.text, borderRadius: 12, padding: 14, fontSize: 16, borderWidth: 1, borderColor: colors.border },
   choice: { backgroundColor: colors.surface, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: colors.border },
   choiceOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   choiceText: { fontSize: 15, color: colors.text },
