@@ -44,12 +44,12 @@ function Macro({ label, g }: { label: string; g: number }) {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 24, paddingTop: 72, backgroundColor: colors.bg, gap: 16 },
   hello: { fontSize: 26, fontWeight: '800', color: colors.text },
-  card: { backgroundColor: '#fff', borderRadius: 16, padding: 20, borderWidth: 1, borderColor: colors.border },
+  card: { backgroundColor: colors.surface, borderRadius: 16, padding: 20, borderWidth: 1, borderColor: colors.border },
   cardLabel: { color: colors.muted, fontWeight: '600' },
   big: { fontSize: 40, fontWeight: '800', color: colors.primary, marginVertical: 4 },
   muted: { color: colors.muted },
   macros: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 16 },
   button: { backgroundColor: colors.primary, borderRadius: 12, padding: 16, alignItems: 'center' },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '700' },
   link: { color: colors.primary, textAlign: 'center' },
 });

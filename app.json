@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true
     },
@@ -31,6 +31,7 @@
     },
     "updates": {
       "url": "https://u.expo.dev/b6afc391-67b0-4fe8-b929-72483b0cf98d"
-    }
+    },
+    "backgroundColor": "#0B0B0D"
   }
 }

@@ -1,7 +1,10 @@
+// Charte graphique choisie par Cassandra : thème noir avec des détails rouges.
 export const colors = {
-  bg: '#F6F7F4',
-  primary: '#2F855A',
-  text: '#1A202C',
-  muted: '#718096',
-  border: '#E2E8F0',
+  bg: '#0B0B0D',
+  surface: '#17171B',
+  primary: '#E5383B',
+  onPrimary: '#FFFFFF',
+  text: '#F5F5F7',
+  muted: '#9A9AA3',
+  border: '#2A2A31',
 };
