@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { GOAL_LABELS, Profile, dailyTarget, macroTargets } from '../lib/nutrition';
-import { MEAL_LABELS, MealEntry, MealType, deleteEntry, listDay, totals } from '../lib/meals';
+import { MEAL_LABELS, MealEntry, MealType, deleteEntry, listDay, totals, updateEntry } from '../lib/meals';
+import EditFoodModal from '../components/EditFoodModal';
 import { colors } from '../theme';
 
 interface Props {
@@ -17,6 +18,7 @@ export default function HomeScreen({ profile, refreshKey, onEditProfile, onAddMe
   const m = macroTargets(profile, target);
   const [entries, setEntries] = useState<MealEntry[]>([]);
   const [loading, setLoading] = useState(false);
+  const [editing, setEditing] = useState<MealEntry | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -73,7 +75,7 @@ export default function HomeScreen({ profile, refreshKey, onEditProfile, onAddMe
             <View key={meal} style={styles.card}>
               <Text style={styles.mealTitle}>{MEAL_LABELS[meal]} · {Math.round(totals(list).kcal)} kcal</Text>
               {list.map((e) => (
-                <TouchableOpacity key={e.id} onLongPress={() => confirmDelete(e)} style={styles.entry}>
+                <TouchableOpacity key={e.id} onPress={() => setEditing(e)} onLongPress={() => confirmDelete(e)} style={styles.entry}>
                   <Text style={styles.entryName}>{e.name}{e.grams ? ` · ${Math.round(e.grams)} g` : ''}</Text>
                   <Text style={styles.entryKcal}>{Math.round(e.kcal)}</Text>
                 </TouchableOpacity>
@@ -84,12 +86,19 @@ export default function HomeScreen({ profile, refreshKey, onEditProfile, onAddMe
         {!entries.length && !loading && (
           <Text style={[styles.muted, { textAlign: 'center' }]}>Rien de noté aujourd'hui. Ajoute ton premier repas !</Text>
         )}
-        {!!entries.length && <Text style={[styles.muted, { textAlign: 'center' }]}>Appui long sur un aliment pour le supprimer.</Text>}
+        {!!entries.length && <Text style={[styles.muted, { textAlign: 'center' }]}>Touche un aliment pour le modifier, appui long pour le supprimer.</Text>}
 
         <TouchableOpacity onPress={() => supabase.auth.signOut()}>
           <Text style={[styles.muted, { textAlign: 'center', marginTop: 12 }]}>Se déconnecter</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      <EditFoodModal
+        item={editing}
+        onCancel={() => setEditing(null)}
+        onSave={async (u) => { await updateEntry(editing!.id, u); setEditing(null); load(); }}
+        onDelete={() => { const e = editing!; setEditing(null); confirmDelete(e); }}
+      />
 
       <TouchableOpacity style={styles.fab} onPress={onAddMeal}>
         <Text style={styles.fabText}>＋ Ajouter un repas</Text>

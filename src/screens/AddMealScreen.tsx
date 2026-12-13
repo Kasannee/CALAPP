@@ -7,6 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { FoodItem, MEAL_LABELS, MealType, Source, addEntries, analyzeMeal, defaultMeal, scaleItem, totals } from '../lib/meals';
 import { colors } from '../theme';
+import EditFoodModal from '../components/EditFoodModal';
 
 type Mode = 'text' | 'photo' | 'voice';
 
@@ -18,6 +19,7 @@ export default function AddMealScreen({ onDone }: { onDone: (saved: boolean) => 
   const [items, setItems] = useState<FoodItem[] | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [editIndex, setEditIndex] = useState<number | null>(null);
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   async function pickPhoto(fromCamera: boolean) {
@@ -128,11 +130,12 @@ export default function AddMealScreen({ onDone }: { onDone: (saved: boolean) => 
             <Text style={styles.cardTitle}>Résultat · {Math.round(t.kcal)} kcal</Text>
             {items.map((it, i) => (
               <View key={i} style={styles.item}>
-                <View style={{ flex: 1 }}>
+                <TouchableOpacity style={{ flex: 1 }} onPress={() => setEditIndex(i)}>
                   <Text style={styles.itemName}>{it.name}{it.confidence === 'low' ? ' (estimation)' : ''}</Text>
-                  <Text style={styles.muted}>{Math.round(it.kcal)} kcal · P {it.protein_g} g · G {it.carbs_g} g · L {it.fat_g} g</Text>
-                </View>
+                  <Text style={styles.muted}>{Math.round(it.kcal)} kcal · P {it.protein_g} g · G {it.carbs_g} g · L {it.fat_g} g · modifier</Text>
+                </TouchableOpacity>
                 <TextInput
+                  key={`${it.name}-${it.grams}`}
                   style={styles.grams} keyboardType="decimal-pad" keyboardAppearance="dark"
                   defaultValue={String(Math.round(it.grams))}
                   onEndEditing={(e) => {
@@ -153,6 +156,12 @@ export default function AddMealScreen({ onDone }: { onDone: (saved: boolean) => 
           </View>
         )}
       </ScrollView>
+      <EditFoodModal
+        item={editIndex !== null && items ? items[editIndex] : null}
+        onCancel={() => setEditIndex(null)}
+        onSave={(u) => { setItems(items!.map((x, j) => (j === editIndex ? u : x))); setEditIndex(null); }}
+        onDelete={() => { setItems(items!.filter((_, j) => j !== editIndex)); setEditIndex(null); }}
+      />
     </KeyboardAvoidingView>
   );
 }

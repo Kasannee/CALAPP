@@ -119,3 +119,34 @@ export async function deleteEntry(id: string) {
   const { error } = await supabase.from('meal_entries').delete().eq('id', id);
   if (error) throw new Error(error.message);
 }
+
+export async function updateEntry(id: string, item: FoodItem) {
+  const { error } = await supabase
+    .from('meal_entries')
+    .update({
+      name: item.name.slice(0, 200),
+      grams: item.grams,
+      kcal: Math.max(0, Math.round(item.kcal)),
+      protein_g: Math.max(0, item.protein_g),
+      carbs_g: Math.max(0, item.carbs_g),
+      fat_g: Math.max(0, item.fat_g),
+    })
+    .eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+/**
+ * Nouvelles valeurs d'un aliment modifié : simple règle de trois si seul le
+ * poids change, nouvelle analyse par Claude si l'aliment lui-même change.
+ */
+export async function recomputeItem(old: FoodItem, name: string, grams: number): Promise<FoodItem> {
+  const cleanName = name.trim();
+  if (cleanName.toLowerCase() === old.name.trim().toLowerCase()) {
+    return { ...scaleItem(old, grams), name: cleanName };
+  }
+  const r = await analyzeMeal({ text: `${grams} g de ${cleanName}` });
+  if (!r.items.length) throw new Error(r.note || "Aliment non reconnu.");
+  const t = totals(r.items);
+  const round1 = (n: number) => Math.round(n * 10) / 10;
+  return { name: cleanName, grams, kcal: Math.round(t.kcal), protein_g: round1(t.protein_g), carbs_g: round1(t.carbs_g), fat_g: round1(t.fat_g) };
+}
