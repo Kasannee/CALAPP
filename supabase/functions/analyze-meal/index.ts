@@ -3,7 +3,13 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.20.0";
 
-const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
+// Une clé personnelle « limitée à l'organisation » exige l'ID d'espace de travail
+// (secret facultatif ANTHROPIC_WORKSPACE_ID, format wrkspc_...).
+const workspaceId = Deno.env.get("ANTHROPIC_WORKSPACE_ID");
+const client = new Anthropic({
+  apiKey: Deno.env.get("ANTHROPIC_API_KEY"),
+  defaultHeaders: workspaceId ? { "anthropic-workspace-id": workspaceId } : undefined,
+});
 
 const SYSTEM = `Tu es un nutritionniste. On te décrit un repas (texte, dictée vocale ou photo).
 Décompose-le en aliments et estime pour chacun le poids en grammes et les valeurs nutritionnelles.
@@ -99,7 +105,12 @@ Deno.serve(async (req) => {
     }
     if (e instanceof Anthropic.APIError) {
       console.error("Claude API", e.status, e.message);
-      return json({ error: "Le service d'analyse est indisponible." }, 502);
+      const hint = e.status === 400 && /workspace/i.test(e.message)
+        ? "La clé Claude doit être limitée à un espace de travail (ou ajouter ANTHROPIC_WORKSPACE_ID)."
+        : e.status === 403 || e.status === 402 || /credit/i.test(e.message)
+        ? "Crédit Claude insuffisant ou accès refusé : vérifie la facturation sur la console Claude."
+        : "Le service d'analyse est indisponible.";
+      return json({ error: hint }, 502);
     }
     console.error(e);
     return json({ error: "Erreur inattendue." }, 500);
