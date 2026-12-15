@@ -1,0 +1,16 @@
+name: Deploy web
+
+on:
+  push:
+    branches: ['main']
+
+jobs:
+  deploy:
+    name: Deploy web (Expo Hosting)
+    type: deploy
+    # Clés publiques Supabase (protégées par les règles RLS), identiques à .env.example
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: https://lkrkckyqtglygygxdwdn.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_S497KEapYJTNi35TPBibWA_O32UG-Jj
+    params:
+      prod: true
